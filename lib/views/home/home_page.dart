@@ -210,14 +210,33 @@ class _HomePageState extends State<HomePage> {
     final provider = context.read<ClassificationProvider>();
     await provider.pickImage(source);
 
+    if (context.mounted && provider.errorMessage != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(provider.errorMessage!),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
     if (provider.imagePath != null && provider.imagePath!.isNotEmpty) {
       await provider.classifyImage();
 
-      if (context.mounted && provider.hasResult) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const ResultPage()),
-        );
+      if (context.mounted) {
+        if (provider.errorMessage != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(provider.errorMessage!),
+              backgroundColor: Colors.red,
+            ),
+          );
+        } else if (provider.hasResult) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const ResultPage()),
+          );
+        }
       }
     }
   }
